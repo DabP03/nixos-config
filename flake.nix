@@ -15,27 +15,33 @@
       inputs.home-manager.follows = "home-manager";
     };
     # rox (native music player) + spotifast (Spotify client): community
-    # flakes, packages.<system>.default
-    rox = {
-      url = "github:zealsprince/rox";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    spotifast = {
-      url = "github:crmne/spotifast";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # flakes, packages.<system>.default - commented out for the install
+    # (uncomment after the install; Rust builds are heavy)
+    # rox = {
+    #   url = "github:zealsprince/rox";
+    #   inputs.nixpkgs.follows = "nixpkgs";
+    # };
+    # spotifast = {
+    #   url = "github:crmne/spotifast";
+    #   inputs.nixpkgs.follows = "nixpkgs";
+    # };
     # qt6ct-kde (KDE-patched qt6ct): NUR module + overlay, qt6 must match
     ilya-fedin = {
       url = "github:ilya-fedin/nur-repository";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # disko: declarative disk partitioning/formatting (laptop install)
+    disko = {
+      url = "github:nix-community/disko/latest";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = { nixpkgs, ... } @ inputs: {
-    nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
-      system = "x86_64-linux";
-      specialArgs = { inherit inputs; };
-      modules = [ ./hosts/nixos/configuration.nix ];
-    };
+  nixosConfigurations.laptop = nixpkgs.lib.nixosSystem {
+    system = "x86_64-linux";
+    specialArgs = { inherit inputs; };
+    modules = [ ./hosts/laptop/configuration.nix ];
+  };
   };
 }

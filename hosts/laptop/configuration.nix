@@ -1,5 +1,6 @@
-# NixOS system config for the VM (hostname "nixos").
-# Recreates the old /etc/nixos/configuration.nix and adds Hyprland (UWSM) + SDDM.
+# NixOS system config for the laptop (hostname "laptop").
+# Same desktop setup as the VM (Hyprland UWSM + SDDM + Home Manager);
+# disk layout via disko (ESP + ext4 root + swap on /dev/nvme0n1).
 { config, lib, pkgs, inputs, ... }:
 
 {
@@ -7,19 +8,56 @@
     inputs.home-manager.nixosModules.home-manager
     inputs.ilya-fedin.nixosModules.qt6ct
     ./hardware-configuration.nix
+    inputs.disko.nixosModules.disko
   ];
 
-  boot.loader.grub = {
-    enable = true;
-    device = "/dev/vda";
-    useOSProber = true;
-    fsIdentifier = "provided";
-  };
+  # UEFI laptop: systemd-boot + EFI partition (disko provides the ESP)
+  boot.loader.systemd-boot.enable = true;
+  boot.loader.efi.canTouchEfiVariables = true;
 
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
-  networking.hostName = "nixos";
+  networking.hostName = "laptop";
   networking.networkmanager.enable = true;
+  # Disk layout (disko): ESP 500M + ext4 root + 16G swap on /dev/nvme0n1
+  # (device overridden by --disk at install time)
+  disko.devices = {
+    disk = {
+      main = {
+        device = "/dev/nvme0n1";
+        type = "disk";
+        content = {
+          type = "gpt";
+          partitions = {
+            ESP = {
+              type = "EF00";
+              size = "500M";
+              content = {
+                type = "filesystem";
+                format = "vfat";
+                mountpoint = "/boot";
+                mountOptions = [ "umask=0077" ];
+              };
+            };
+            root = {
+              end = "-16G";
+              content = {
+                type = "filesystem";
+                format = "ext4";
+                mountpoint = "/";
+              };
+            };
+            swap = {
+              size = "16G";
+              content = {
+                type = "swap";
+              };
+            };
+          };
+        };
+      };
+    };
+  };
   # Mullvad VPN: daemon + GUI (services.mullvad-vpn; wiki-recommended)
   services.mullvad-vpn.enable = true;
   services.mullvad-vpn.gui.enable = true;

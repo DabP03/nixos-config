@@ -5,9 +5,10 @@
 
 let
   dotfiles = ../dotfiles;
-  # community flakes (no homeModules; packages.<system>.default)
-  roxPkg = inputs.rox.packages.${pkgs.stdenv.hostPlatform.system}.default;
-  spotifastPkg = inputs.spotifast.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  # community flakes (no homeModules; packages.<system>.default) -
+  # commented out for the install (uncomment after the install)
+  # roxPkg = inputs.rox.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  # spotifastPkg = inputs.spotifast.packages.${pkgs.stdenv.hostPlatform.system}.default;
   # org.kde.kirigami QML module (quickshell PlayerPanel Slider). nixpkgs'
   # kdePackages.kirigami is only a propagated-input marker - it installs
   # no files, so the QML module never reaches the profile. Build the
@@ -170,8 +171,8 @@ in
     winetricks
     proton-ge-bin # GE-Proton (Steam compat tool)
     zapfast # native WhatsApp client
-    roxPkg # native music player (Foobar2000 successor)
-    spotifastPkg # native Spotify client
+    # roxPkg # native music player (Foobar2000 successor) - commented out for the install
+    # spotifastPkg # native Spotify client - commented out for the install
   ];
 
   # Neovim via programs.neovim: the wrapper puts Nix-built plugins on the
