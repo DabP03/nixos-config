@@ -15,19 +15,20 @@ let
   # module from source instead (mirrors nixpkgs kde-frameworks
   # kirigami2.nix; Qt 6.12 merged QuickControls2/GraphicalEffects
   # into qtbase).
-  kirigamiQml = pkgs.stdenv.mkDerivation {
-    pname = "kirigami";
-    version = "6.33.0";
-    src = pkgs.fetchFromGitHub {
-      owner = "KDE";
-      repo = "kirigami";
-      tag = "v6.33.0";
-      hash = "sha256-o+4War98nFx4iBDXIPpK6NyU9LNHDqWfsbJjY821x5Y=";
-    };
-    nativeBuildInputs = [ pkgs.cmake pkgs.kdePackages.extra-cmake-modules pkgs.qt6.qttools ];
-    buildInputs = [ pkgs.qt6.qtbase ];
-    dontWrapQtApps = true;
-  };
+  # Commented out for the install (builds from source, blocks); uncomment after.
+  # kirigamiQml = pkgs.stdenv.mkDerivation {
+  #   pname = "kirigami";
+  #   version = "6.33.0";
+  #   src = pkgs.fetchFromGitHub {
+  #     owner = "KDE";
+  #     repo = "kirigami";
+  #     tag = "v6.33.0";
+  #     hash = "sha256-o+4War98nFx4iBDXIPpK6NyU9LNHDqWfsbJjY821x5Y=";
+  #   };
+  #   nativeBuildInputs = [ pkgs.cmake pkgs.kdePackages.extra-cmake-modules pkgs.qt6.qttools ];
+  #   buildInputs = [ pkgs.qt6.qtbase ];
+  #   dontWrapQtApps = true;
+  # };
 
   # Replaces the old `zplug load` (zplug deferred plugins + oh-my-zsh plugins).
   zshPlugins = ''
@@ -51,11 +52,13 @@ in
   # Zen Browser via the flake's Home Manager module (beta channel;
   # default and beta both install beta). Manages ~/.config/zen - the
   # ~/.config/zen_browser home.file link below stays as-is.
-  imports = [ inputs.zen-browser.homeModules.beta ];
-  programs.zen-browser = {
-    enable = true;
-    setAsDefaultBrowser = true;
-  };
+  # Commented out for the install (RAM-backed store too small);
+  # uncomment after the install.
+  # imports = [ inputs.zen-browser.homeModules.beta ];
+  # programs.zen-browser = {
+  #   enable = true;
+  #   setAsDefaultBrowser = true;
+  # };
   home.stateVersion = "26.05";
 
   home.packages = with pkgs; [
@@ -73,7 +76,7 @@ in
     ripgrep
     jq
     lazygit
-    gitui
+    # gitui - commented out for the install (store size)
     tmux
     stow
     rsync
@@ -100,14 +103,14 @@ in
     hyprcursor
     hyprshot
     quickshell # qs
-    kirigamiQml # org.kde.kirigami QML module (quickshell PlayerPanel Slider)
-    kdePackages.qqc2-desktop-style # org.kde.desktop QML module (QtQuick.Controls desktop style; Slider uses kirigami Private)
-    kdePackages.sonnet # org.kde.sonnet QML module (desktop style's GlobalSonnetSettings)
+    # kirigamiQml # org.kde.kirigami QML module - commented out for the install
+    # kdePackages.qqc2-desktop-style # org.kde.desktop QML module - commented out for the install
+    # kdePackages.sonnet # org.kde.sonnet QML module - commented out for the install
     vicinae
     ghostty
     kitty
     foot
-    wezterm
+    # wezterm - commented out for the install (store size)
     dunst
     satty
     zathura # wrapper already includes the mupdf pdf plugin (useMupdf ? true)
@@ -132,8 +135,8 @@ in
     tailwindcss-language-server # tailwindcss
     typescript-language-server # ts_ls
     texlab # texlab (latex)
-    qt6.qtdeclarative # qmlls
-    omnisharp-roslyn # omnisharp (bin is "OmniSharp" - wrapper below)
+    # qt6.qtdeclarative # qmlls - commented out for the install
+    # omnisharp-roslyn # omnisharp (bin is "OmniSharp" - wrapper below) - commented out for the install (builds from source)
     emmet-language-server # emmet-ls (bin name mismatch - wrapper below)
     # formatters/linters from the old mason ensure_installed list
     black # python
@@ -150,27 +153,28 @@ in
     tex-fmt # latex
     eslint_d
     # bin-name wrappers (Neovim's cmd differs from the nixpkgs binary name)
-    (pkgs.writeShellScriptBin "omnisharp" "exec ${omnisharp-roslyn}/bin/OmniSharp \"$@\"")
+    # (pkgs.writeShellScriptBin "omnisharp" "exec ${omnisharp-roslyn}/bin/OmniSharp \"$@\"") # commented out for the install
     (pkgs.writeShellScriptBin "emmet-ls" "exec ${emmet-language-server}/bin/emmet-language-server \"$@\"")
 
     # zen-browser command (hyprland.lua spawns it) -> the HM module's
-    # zen-beta binary
-    (pkgs.writeShellScriptBin "zen-browser" "exec zen-beta \"$@\"")
-    # media / audio / desktop tools
-    easyeffects # audio effects (PipeWire)
-    blender
-    pavucontrol # PulseAudio Volume Control (GTK mixer)
-    pdfcraft
-    mpv
-    heroic # Heroic Games Launcher
-    btop
-    solaar # Logitech receiver GUI
-    equibop # Discord client (preferred over discord)
-    feh # image viewer
-    wine # wine64
-    winetricks
-    proton-ge-bin # GE-Proton (Steam compat tool)
-    zapfast # native WhatsApp client
+    # zen-beta binary - commented out for the install
+    # (pkgs.writeShellScriptBin "zen-browser" "exec zen-beta \"$@\"")
+    # media / audio / desktop tools - commented out for the install
+    # (RAM-backed store too small; uncomment after the install)
+    # easyeffects # audio effects (PipeWire)
+    # blender
+    # pavucontrol # PulseAudio Volume Control (GTK mixer)
+    # pdfcraft
+    # mpv
+    # heroic # Heroic Games Launcher
+    # btop
+    # solaar # Logitech receiver GUI
+    # equibop # Discord client (preferred over discord)
+    # feh # image viewer
+    # wine # wine64
+    # winetricks
+    # proton-ge-bin # GE-Proton (Steam compat tool)
+    # zapfast # native WhatsApp client
     # roxPkg # native music player (Foobar2000 successor) - commented out for the install
     # spotifastPkg # native Spotify client - commented out for the install
   ];

@@ -1,24 +1,21 @@
-# NixOS system config for the laptop (hostname "laptop").
-# Same desktop setup as the VM (Hyprland UWSM + SDDM + Home Manager);
-# disk layout via disko (ESP + ext4 root + swap on /dev/nvme0n1).
+# Full NixOS config for the laptop (hostname "laptop").
+# Hyprland (UWSM) + SDDM + Home Manager dotfiles, NixOS unstable.
+# Disk layout via disko (ESP 500M + ext4 root + 16G swap on /dev/nvme0n1).
 { config, lib, pkgs, inputs, ... }:
-
 {
   imports = [
-    inputs.home-manager.nixosModules.home-manager
-    inputs.ilya-fedin.nixosModules.qt6ct
     ./hardware-configuration.nix
     inputs.disko.nixosModules.disko
+    inputs.home-manager.nixosModules.home-manager
   ];
 
   # UEFI laptop: systemd-boot + EFI partition (disko provides the ESP)
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
-  boot.kernelPackages = pkgs.linuxPackages_latest;
-
   networking.hostName = "laptop";
   networking.networkmanager.enable = true;
+
   # Disk layout (disko): ESP 500M + ext4 root + 16G swap on /dev/nvme0n1
   # (device overridden by --disk at install time)
   disko.devices = {
@@ -58,113 +55,73 @@
       };
     };
   };
-  # Mullvad VPN: daemon + GUI (services.mullvad-vpn; wiki-recommended)
-  services.mullvad-vpn.enable = true;
-  services.mullvad-vpn.gui.enable = true;
 
-  time.timeZone = "Europe/Warsaw";
-  i18n.defaultLocale = "en_US.UTF-8";
-  i18n.extraLocaleSettings = {
-    LC_ADDRESS = "pl_PL.UTF-8";
-    LC_IDENTIFICATION = "pl_PL.UTF-8";
-    LC_MEASUREMENT = "pl_PL.UTF-8";
-    LC_MONETARY = "pl_PL.UTF-8";
-    LC_NAME = "pl_PL.UTF-8";
-    LC_NUMERIC = "pl_PL.UTF-8";
-    LC_PAPER = "pl_PL.UTF-8";
-    LC_TELEPHONE = "pl_PL.UTF-8";
-    LC_TIME = "pl_PL.UTF-8";
-  };
-  services.xserver.xkb = {
-    layout = "pl";
-  };
-  console.keyMap = "pl2";
+  # SSH access (key auth) - connect from the workstation with the
+  # piotr@Desktop key
+  services.openssh.enable = true;
 
-  # Required so the zsh login shell gets proper PATH/env (assertion in nixos module)
   programs.zsh.enable = true;
 
+  # Desktop: Hyprland (UWSM session) + SDDM (Wayland)
+  programs.hyprland = {
+    enable = true;
+    withUWSM = true;
+  };
+
+  services.displayManager = {
+    sddm = {
+      enable = true;
+      wayland.enable = true;
+      theme = "catppuccin-frappe-mauve";
+    };
+  };
+
+  # SDDM theme + darkly (Qt theme) as system packages
+  environment.systemPackages = [
+    (pkgs.catppuccin-sddm.override { flavor = "frappe"; })
+    pkgs.darkly
+  ];
+
+  # Audio: PipeWire + WirePlumber + rtkit
+  services.pipewire.enable = true;
+  services.pipewire.wireplumber.enable = true;
+  security.rtkit.enable = true;
+
+  # Fonts (nerd-fonts + Geist, used by ghostty/kitty/foot/zathura configs)
+  fonts.packages = [
+    pkgs.nerd-fonts.fira-code
+    pkgs.nerd-fonts.iosevka-term
+    pkgs.geist-font
+  ];
+
+  # Nix flakes system-wide
+  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+
+  # qt6ct-kde (KDE-patched qt6ct) via the NUR input - commented out
+  # for the install (builds from source, blocks); uncomment after.
+  # imports = [ inputs.ilya-fedin.nixosModules.qt6ct ];
+  # qt.enable = true;
+  # qt.platformTheme = "qt5ct"; # covers qt6ct too
+
+  # Home Manager: dotfiles (stow layout) + packages
+  home-manager.useGlobalPkgs = true;
+  home-manager.useUserPackages = true;
+  # home-manager.users.piotr = { ... }: import ../../home/piotr.nix;
+
+  # quickshell lockscreen PAM service
+  environment.etc."pam.d/quickshell-lock".source =
+    ./quickshell-lock;
+
+  users.mutableUsers = false;
   users.users.piotr = {
     isNormalUser = true;
+    hashedPassword = "$6$g7c42zQxFjugTd/1$oU0wl0ayXJQz/VwOYp/TbWOm8kKOZXXAMWMYeT4bVgFetKOsyKu6hh/EfDVy6wuhXcmowUw9oJuTLLsfBzOeM1"; # temppwd
     description = "Piotr Dabrowa";
     extraGroups = [ "networkmanager" "wheel" ];
     shell = pkgs.zsh;
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIds5VrVx1HXIIrtrWne4wQVQPvncu5C9vffBNE2S0qg piotr@Desktop"
     ];
-  };
-
-  nixpkgs.config.allowUnfree = true;
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
-
-  # Keep the store from growing unboundedly on the VM.
-  nix.gc = {
-    automatic = true;
-    dates = "weekly";
-    options = "--delete-older-than 30d";
-  };
-  nix.optimise = {
-    automatic = true;
-    dates = [ "03:45" ];
-  };
-
-  services.openssh = {
-    enable = true;
-    settings = {
-      PermitRootLogin = "no";
-      PasswordAuthentication = false;
-    };
-  };
-
-  # --- Desktop: Hyprland via UWSM + SDDM (catppuccin frappe theme) ---
-  programs.hyprland = {
-    enable = true;
-    withUWSM = true;
-  };
-
-  services.displayManager.sddm = {
-    enable = true;
-    wayland.enable = true;
-    theme = "catppuccin-frappe-mauve";
-  };
-
-  # Qt: qt6ct (KDE-patched via ilya-fedin NUR module); qt5ct covers qt6ct
-  qt.enable = true;
-  qt.platformTheme = "qt5ct";
-
-  environment.systemPackages = [
-    (pkgs.catppuccin-sddm.override { flavor = "frappe"; })
-    pkgs.hyprpolkitagent
-    pkgs.darkly # Qt dark style (styles/darkly6.so, registered as "darkly")
-  ];
-
-  # Darkly as the default Qt style for apps not configured via qt6ct.
-  environment.sessionVariables.QT_STYLE_OVERRIDE = "darkly";
-
-  # quickshell lockscreen auth: dotfiles/.config/quickshell/pam/quickshell-lock
-  # (LockContext.qml's PamContext names /etc/pam.d/quickshell-lock)
-  security.pam.services.quickshell-lock.text =
-    builtins.readFile ../../dotfiles/.config/quickshell/pam/quickshell-lock;
-
-  # Audio (wpctl etc. referenced by hyprland.lua)
-  services.pipewire.enable = true;
-  security.rtkit.enable = true;
-
-  # Fonts referenced by the dotfile configs:
-  # kitty -> FiraCode, foot/ghostty -> IosevkaTerm Nerd Font, zathura -> GeistMono
-  fonts.packages = with pkgs; [
-    nerd-fonts.fira-code
-    nerd-fonts.iosevka-term
-    geist-font
-    material-symbols # Material Symbols Rounded - quickshell iconFamily (name-ligature icons)
-    inter # hyprlock $font
-  ];
-
-  # --- Home Manager ---
-  home-manager = {
-    useGlobalPkgs = true;
-    useUserPackages = true;
-    extraSpecialArgs = { inherit inputs; };
-    users.piotr = import ../../home/piotr.nix;
   };
 
   system.stateVersion = "26.11";

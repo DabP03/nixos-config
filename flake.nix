@@ -26,10 +26,12 @@
     #   inputs.nixpkgs.follows = "nixpkgs";
     # };
     # qt6ct-kde (KDE-patched qt6ct): NUR module + overlay, qt6 must match
-    ilya-fedin = {
-      url = "github:ilya-fedin/nur-repository";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # Commented out for the install (builds from source, blocks);
+    # uncomment after the install.
+    # ilya-fedin = {
+    #   url = "github:ilya-fedin/nur-repository";
+    #   inputs.nixpkgs.follows = "nixpkgs";
+    # };
     # disko: declarative disk partitioning/formatting (laptop install)
     disko = {
       url = "github:nix-community/disko/latest";
