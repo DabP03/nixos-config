@@ -1,7 +1,7 @@
 # Home Manager module for piotr: recreates ~/dotfiles (stow layout) + minimal package set.
 # zsh plugins are native nixpkgs packages (zplug removed); .zshrc content comes from the
 # repo copy with the zplug lines stripped, plus a generated plugin-sourcing block appended.
-{ config, pkgs, inputs, ... }:
+{ config, pkgs, ... }:
 
 let
   dotfiles = ../dotfiles;
