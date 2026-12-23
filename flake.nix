@@ -1,0 +1,41 @@
+{
+  description = "piotr VM: NixOS unstable, Hyprland (UWSM) + SDDM + Home Manager dotfiles";
+
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    home-manager = {
+      url = "github:nix-community/home-manager/master";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    # zen-browser is not in nixpkgs; wiki-recommended community flake
+    # (0xc000022070/zen-browser-flake), Home Manager module included
+    zen-browser = {
+      url = "github:0xc000022070/zen-browser-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
+    # rox (native music player) + spotifast (Spotify client): community
+    # flakes, packages.<system>.default
+    rox = {
+      url = "github:zealsprince/rox";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    spotifast = {
+      url = "github:crmne/spotifast";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    # qt6ct-kde (KDE-patched qt6ct): NUR module + overlay, qt6 must match
+    ilya-fedin = {
+      url = "github:ilya-fedin/nur-repository";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
+
+  outputs = { nixpkgs, ... } @ inputs: {
+    nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";
+      specialArgs = { inherit inputs; };
+      modules = [ ./hosts/nixos/configuration.nix ];
+    };
+  };
+}
