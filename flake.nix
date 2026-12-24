@@ -37,6 +37,12 @@
       url = "github:nix-community/disko/latest";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # dotfiles repo (also a git submodule) exposed as a non-flake input,
+    # because flakes do not include submodule contents in the parent source
+    dotfiles = {
+      url = "github:DabP03/dotfiles";
+      flake = false;
+    };
   };
 
   outputs = { nixpkgs, ... } @ inputs: {

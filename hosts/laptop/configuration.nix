@@ -109,6 +109,7 @@
   # Home Manager: dotfiles (stow layout) + packages
   home-manager.useGlobalPkgs = true;
   home-manager.useUserPackages = true;
+  home-manager.extraSpecialArgs = { inherit (inputs) dotfiles; };
   home-manager.users.piotr = import ../../home/piotr.nix;
 
   # quickshell lockscreen PAM service

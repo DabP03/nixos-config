@@ -1,10 +1,9 @@
 # Home Manager module for piotr: recreates ~/dotfiles (stow layout) + minimal package set.
 # zsh plugins are native nixpkgs packages (zplug removed); .zshrc content comes from the
 # repo copy with the zplug lines stripped, plus a generated plugin-sourcing block appended.
-{ config, pkgs, ... }:
+{ config, pkgs, dotfiles, ... }:
 
 let
-  dotfiles = ../dotfiles;
   # community flakes (no homeModules; packages.<system>.default) -
   # commented out for the install (uncomment after the install)
   # roxPkg = inputs.rox.packages.${pkgs.stdenv.hostPlatform.system}.default;
@@ -64,7 +63,7 @@ in
   home.packages = with pkgs; [
     # shell / cli (from pkg_install.sh, minimal set)
     zsh
-    git
+    (git.override { withLibsecret = true; })
     # neovim is installed via programs.neovim below (needs the blink-pairs
     # plugin on the runtimepath; plain home.packages doesn't do that).
     starship

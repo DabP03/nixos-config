@@ -21,6 +21,22 @@
         "type": "github"
       }
     },
+    "dotfiles": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798071315,
+        "narHash": "sha256-Xw3gXr3n41Nq5iBrYuNxOahHaHF1hdGsFi6lUmyN2n4=",
+        "owner": "DabP03",
+        "repo": "dotfiles",
+        "rev": "731f26b36708e6d6449d0173382eb5e65ee4bc1b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "DabP03",
+        "repo": "dotfiles",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -61,6 +77,7 @@
     "root": {
       "inputs": {
         "disko": "disko",
+        "dotfiles": "dotfiles",
         "home-manager": "home-manager",
         "nixpkgs": "nixpkgs",
         "zen-browser": "zen-browser"
