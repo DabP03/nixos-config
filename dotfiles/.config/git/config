@@ -1,0 +1,11 @@
+[user]
+    name = Piotr Dąbrowa
+    email = piotrek.dabrowa@gmail.com
+
+[core]
+    compression = 9
+    whitespace = error
+    preloadindex = true
+[credential]
+	# Arch path does not exist on NixOS (nixpkgs git ships no libsecret helper)
+	# helper = /usr/lib/git-core/git-credential-libsecret

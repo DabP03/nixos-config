@@ -1,0 +1,7 @@
+.directory
+.config/lazygit/state.yml
+.config/lazygit/state.yml.lock
+.config/tmux/plugins*
+!.config/tmux/plugins/.hidden.txt
+.config/nvim/nvim-pack-lock.json
+.config/quickshell/.qmlls.ini

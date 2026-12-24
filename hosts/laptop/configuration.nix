@@ -97,6 +97,9 @@
   # Nix flakes system-wide
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
+  # Some desktop/LSP packages are unfree (e.g. intelephense)
+  nixpkgs.config.allowUnfree = true;
+
   # qt6ct-kde (KDE-patched qt6ct) via the NUR input - commented out
   # for the install (builds from source, blocks); uncomment after.
   # imports = [ inputs.ilya-fedin.nixosModules.qt6ct ];
@@ -106,7 +109,7 @@
   # Home Manager: dotfiles (stow layout) + packages
   home-manager.useGlobalPkgs = true;
   home-manager.useUserPackages = true;
-  home-manager.users.piotr = args@{ ... }: (import ../../home/piotr.nix) args;
+  home-manager.users.piotr = import ../../home/piotr.nix;
 
   # quickshell lockscreen PAM service
   environment.etc."pam.d/quickshell-lock".source =

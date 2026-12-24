@@ -102,6 +102,10 @@ in
     hypridle
     hyprcursor
     hyprshot
+    hyprpolkitagent
+    gnome-keyring
+    libsecret
+    glib # gsettings (cursor theme in hyprland.lua)
     quickshell # qs
     # kirigamiQml # org.kde.kirigami QML module - commented out for the install
     # kdePackages.qqc2-desktop-style # org.kde.desktop QML module - commented out for the install
