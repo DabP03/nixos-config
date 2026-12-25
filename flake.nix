@@ -17,21 +17,21 @@
     # rox (native music player) + spotifast (Spotify client): community
     # flakes, packages.<system>.default - commented out for the install
     # (uncomment after the install; Rust builds are heavy)
-    # rox = {
-    #   url = "github:zealsprince/rox";
-    #   inputs.nixpkgs.follows = "nixpkgs";
-    # };
-    # spotifast = {
-    #   url = "github:crmne/spotifast";
-    #   inputs.nixpkgs.follows = "nixpkgs";
-    # };
+    rox = {
+      url = "github:zealsprince/rox";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    spotifast = {
+      url = "github:crmne/spotifast";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # qt6ct-kde (KDE-patched qt6ct): NUR module + overlay, qt6 must match
     # Commented out for the install (builds from source, blocks);
     # uncomment after the install.
-    # ilya-fedin = {
-    #   url = "github:ilya-fedin/nur-repository";
-    #   inputs.nixpkgs.follows = "nixpkgs";
-    # };
+    ilya-fedin = {
+      url = "github:ilya-fedin/nur-repository";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # disko: declarative disk partitioning/formatting (laptop install)
     disko = {
       url = "github:nix-community/disko/latest";
