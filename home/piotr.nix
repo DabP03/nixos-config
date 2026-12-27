@@ -1,7 +1,13 @@
 # Home Manager module for piotr: recreates ~/dotfiles (stow layout) + minimal package set.
 # zsh plugins are native nixpkgs packages (zplug removed); .zshrc content comes from the
 # repo copy with the zplug lines stripped, plus a generated plugin-sourcing block appended.
-{ config, pkgs, inputs, dotfiles, ... }:
+{
+  config,
+  pkgs,
+  inputs,
+  dotfiles,
+  ...
+}:
 
 let
   # community flakes (no homeModules; packages.<system>.default) -
@@ -24,19 +30,26 @@ let
       tag = "v6.33.0";
       hash = "sha256-o+4War98nFx4iBDXIPpK6NyU9LNHDqWfsbJjY821x5Y=";
     };
-    nativeBuildInputs = [ pkgs.cmake pkgs.kdePackages.extra-cmake-modules pkgs.qt6.qttools ];
+    nativeBuildInputs = [
+      pkgs.cmake
+      pkgs.kdePackages.extra-cmake-modules
+      pkgs.qt6.qttools
+    ];
     buildInputs = [ pkgs.qt6.qtbase ];
     dontWrapQtApps = true;
   };
 
   # Custom Bibata cursor theme, kept compressed in the repo and unpacked
   # into the standard icon theme layout for Home Manager's pointerCursor.
-  cursorTheme = pkgs.runCommandLocal "bibata-modern-catppuccin-frappe" {
-    nativeBuildInputs = [ pkgs.xz ];
-  } ''
-    mkdir -p "$out/share/icons"
-    tar -xJf ${./cursor/Bibata-Modern-Catppuccin-Frappe.tar.xz} -C "$out/share/icons"
-  '';
+  cursorTheme =
+    pkgs.runCommandLocal "bibata-modern-catppuccin-frappe"
+      {
+        nativeBuildInputs = [ pkgs.xz ];
+      }
+      ''
+        mkdir -p "$out/share/icons"
+        tar -xJf ${./cursor/Bibata-Modern-Catppuccin-Frappe.tar.xz} -C "$out/share/icons"
+      '';
 
   # Replaces the old `zplug load` (zplug deferred plugins + oh-my-zsh plugins).
   zshPlugins = ''
@@ -173,6 +186,7 @@ in
     prettypst # typst
     tex-fmt # latex
     eslint_d
+    nixfmt
     # bin-name wrappers (Neovim's cmd differs from the nixpkgs binary name)
     (pkgs.writeShellScriptBin "omnisharp" "exec ${omnisharp-roslyn}/bin/OmniSharp \"$@\"") # commented out for the install
     (pkgs.writeShellScriptBin "emmet-ls" "exec ${emmet-language-server}/bin/emmet-language-server \"$@\"")
@@ -185,8 +199,16 @@ in
     easyeffects # audio effects (PipeWire)
     blender
     pavucontrol # PulseAudio Volume Control (GTK mixer)
+
     pdfcraft
+    wordcraft
+    gridcraft
+    photocraft
     keepassxc
+
+    opencode
+
+    qbittorrent
     mpv
     heroic # Heroic Games Launcher
     btop
@@ -214,17 +236,42 @@ in
     # ~/.config/nvim/init.lua file: that would conflict with the
     # whole-directory mkOutOfStoreSymlink for .config/nvim.
     sideloadInitLua = true;
-    plugins = [ pkgs.vimPlugins.blink-pairs pkgs.vimPlugins.blink-cmp ];
+    plugins = [
+      pkgs.vimPlugins.blink-pairs
+      pkgs.vimPlugins.blink-cmp
+    ];
   };
 
   programs.keepassxc = {
-      enable = true;
-      autostart = true;
-      settings = {
-          Browser.Enabled = true;
-      };
+    enable = true;
+    autostart = false;
+    settings = {
+      Browser.Enabled = true;
+    };
   };
 
+  # Set Dolphin as the default file manager
+  xdg.mimeApps = {
+    enable = true;
+    defaultApplications = {
+      "inode/directory" = [ "org.kde.dolphin.desktop" ];
+    };
+  };
+
+  # Route the file picker to KDE's portal
+  xdg.portal = {
+    enable = true;
+    extraPortals = [ pkgs.kdePackages.xdg-desktop-portal-kde ];
+    config.common = {
+      default = [ "hyprland" ];
+      "org.freedesktop.impl.portal.FileChooser" = [ "kde" ];
+    };
+  };
+
+  # Force GTK apps to use the XDG file picker
+  home.sessionVariables = {
+    GTK_USE_PORTAL = "1";
+  };
 
   # All dotfiles, stow-package "." layout, minus .stow-local-ignore entries.
   home.file = {
@@ -246,14 +293,15 @@ in
     ".config/mpv/mpv.conf".source = "${dotfiles}/.config/mpv/mpv.conf";
     ".config/niri/config.kdl".source = "${dotfiles}/.config/niri/config.kdl";
     # Writable (not store): vim.pack writes nvim-pack-lock.json here.
-    ".config/nvim".source = config.lib.file.mkOutOfStoreSymlink
-      "${config.home.homeDirectory}/nixos-config/dotfiles/.config/nvim";
+    ".config/nvim".source =
+      config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nixos-config/dotfiles/.config/nvim";
     ".config/quickshell".source = "${dotfiles}/.config/quickshell";
     ".config/satty/config.toml".source = "${dotfiles}/.config/satty/config.toml";
     ".config/starship.toml".source = "${dotfiles}/.config/starship.toml";
     ".config/vicinae/settings.json".source = "${dotfiles}/.config/vicinae/settings.json";
     ".config/wezterm/wezterm.lua".source = "${dotfiles}/.config/wezterm/wezterm.lua";
-    ".config/xdg-desktop-portal/hyprland-portals.conf".source = "${dotfiles}/.config/xdg-desktop-portal/hyprland-portals.conf";
+    ".config/xdg-desktop-portal/hyprland-portals.conf".source =
+      "${dotfiles}/.config/xdg-desktop-portal/hyprland-portals.conf";
     ".config/yazi".source = "${dotfiles}/.config/yazi";
     ".config/zathura".source = "${dotfiles}/.config/zathura";
     ".config/zen_browser".source = "${dotfiles}/.config/zen_browser";

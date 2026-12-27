@@ -1,7 +1,13 @@
 # Full NixOS config for the laptop (hostname "laptop").
 # Hyprland (UWSM) + SDDM + Home Manager dotfiles, NixOS unstable.
 # Disk layout via disko (ESP 500M + ext4 root + 16G swap on /dev/nvme0n1).
-{ config, lib, pkgs, inputs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  inputs,
+  ...
+}:
 {
   imports = [
     ./hardware-configuration.nix
@@ -13,6 +19,9 @@
   # UEFI laptop: systemd-boot + EFI partition (disko provides the ESP)
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
+
+  # Use the newest kernel available in nixpkgs (default is the older LTS)
+  boot.kernelPackages = pkgs.linuxPackages_latest;
 
   networking.hostName = "laptop";
   networking.networkmanager.enable = true;
@@ -57,6 +66,12 @@
     };
   };
 
+
+  time.timeZone = "Europe/Warsaw";
+
+  # bootvine
+  services.bootvine.enable = true;
+
   # SSH access (key auth) - connect from the workstation with the
   # piotr@Desktop key
   services.openssh.enable = true;
@@ -96,11 +111,11 @@
     deps = [ "users" ];
     text = ''
       if ! ${pkgs.gnugrep}/bin/grep -qx 'User=piotr' /var/lib/sddm/state.conf 2>/dev/null; then
-        ${pkgs.coreutils}/bin/install -d -o sddm -g sddm -m 0700 /var/lib/sddm
-        printf '[Last]\nUser=piotr\nSession=hyprland-uwsm.desktop\n' > /var/lib/sddm/state.conf
-        ${pkgs.coreutils}/bin/chown sddm:sddm /var/lib/sddm/state.conf
-        ${pkgs.coreutils}/bin/chmod 0600 /var/lib/sddm/state.conf
-      fi
+          ${pkgs.coreutils}/bin/install -d -o sddm -g sddm -m 0700 /var/lib/sddm
+              printf '[Last]\nUser=piotr\nSession=hyprland-uwsm.desktop\n' > /var/lib/sddm/state.conf
+              ${pkgs.coreutils}/bin/chown sddm:sddm /var/lib/sddm/state.conf
+              ${pkgs.coreutils}/bin/chmod 0600 /var/lib/sddm/state.conf
+              fi
     '';
   };
 
@@ -126,7 +141,10 @@
   ];
 
   # Nix flakes system-wide
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
 
   # Some desktop/LSP packages are unfree (e.g. intelephense)
   nixpkgs.config.allowUnfree = true;
@@ -156,8 +174,8 @@
   programs.steam = {
     enable = true;
     extraCompatPackages = [ pkgs.proton-ge-bin ];
-    remotePlay.openFirewall = true;            # Steam Remote Play
-    dedicatedServer.openFirewall = true;       # Source Dedicated Server
+    remotePlay.openFirewall = true; # Steam Remote Play
+    dedicatedServer.openFirewall = true; # Source Dedicated Server
     localNetworkGameTransfers.openFirewall = true; # Local network transfers
   };
 
@@ -171,15 +189,17 @@
   home-manager.users.piotr = import ../../home/piotr.nix;
 
   # quickshell lockscreen PAM service
-  environment.etc."pam.d/quickshell-lock".source =
-    ./quickshell-lock;
+  environment.etc."pam.d/quickshell-lock".source = ./quickshell-lock;
 
   users.mutableUsers = false;
   users.users.piotr = {
     isNormalUser = true;
     hashedPasswordFile = "/etc/secrets/piotr.hash";
     description = "Piotr Dabrowa";
-    extraGroups = [ "networkmanager" "wheel" ];
+    extraGroups = [
+      "networkmanager"
+      "wheel"
+    ];
     shell = pkgs.zsh;
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIds5VrVx1HXIIrtrWne4wQVQPvncu5C9vffBNE2S0qg piotr@Desktop"

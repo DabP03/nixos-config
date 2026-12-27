@@ -43,13 +43,22 @@
       url = "github:DabP03/dotfiles";
       flake = false;
     };
+    bootvine = {
+      url = "git+https://codeberg.org/wvhulle/bootvine";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { nixpkgs, ... } @ inputs: {
-  nixosConfigurations.laptop = nixpkgs.lib.nixosSystem {
-    system = "x86_64-linux";
-    specialArgs = { inherit inputs; };
-    modules = [ ./hosts/laptop/configuration.nix ];
-  };
-  };
+  outputs =
+    { nixpkgs, ... }@inputs:
+    {
+      nixosConfigurations.laptop = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        specialArgs = { inherit inputs; };
+        modules = [
+          inputs.bootvine.nixosModules.default
+          ./hosts/laptop/configuration.nix
+        ];
+      };
+    };
 }
